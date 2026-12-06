@@ -14,7 +14,7 @@ node server.js --demo
 
 > AI prompt: “Guide me through starting Weather Lab in demo mode. Give me one command at a time. Ask me what I see in the terminal and after searching for New Delhi. Help me run the starter test in another terminal and explain what it covers.”
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Search for **New Delhi**, **Singapore**, **Oslo**, or **Cairo** to see the four sample weather scenes. Demo dates and values are fixed. Use demo mode throughout the exercises and keep the server running while you make requests from a separate terminal.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Search for **New Delhi**, **Singapore**, **Oslo**, **Cairo**, or **Lucknow** to see the sample weather scenes. Demo dates and values are fixed. Use demo mode throughout the exercises and keep the server running while you make requests from a separate terminal.
 
 For live forecasts, stop the server with Ctrl+C and run `node server.js`. This uses the free non-commercial [Open-Meteo forecast](https://open-meteo.com/en/docs) and [geocoding](https://open-meteo.com/en/docs/geocoding-api) APIs and requires internet access. No API key, npm install, or build step is needed. If port 3000 is busy, set `PORT` to another free port and update the URLs below.
 

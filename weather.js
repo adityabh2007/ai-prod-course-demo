@@ -3,6 +3,7 @@ const places = [
   { id: 2, name: 'Singapore', country: 'Singapore', latitude: 1.29, longitude: 103.85 },
   { id: 3, name: 'Oslo', country: 'Norway', latitude: 59.91, longitude: 10.75 },
   { id: 4, name: 'Cairo', country: 'Egypt', latitude: 30.04, longitude: 31.24 },
+  { id: 5, name: 'Lucknow', admin1: 'Uttar Pradesh', country: 'India', latitude: 26.85, longitude: 80.95 },
 ];
 
 async function openMeteo(base, params) {

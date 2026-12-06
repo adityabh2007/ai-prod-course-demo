@@ -22,6 +22,7 @@ function parseWeatherQuery(query) {
   const lon = query.get('lon');
   const units = query.get('units') ?? 'celsius';
   if (lat === null || lon === null ||
+      lat.trim() === '' || lon.trim() === '' ||
       !Number.isFinite(Number(lat)) || Math.abs(Number(lat)) > 90 ||
       !Number.isFinite(Number(lon)) || Math.abs(Number(lon)) > 180 ||
       !['celsius', 'fahrenheit'].includes(units)) {

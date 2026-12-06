@@ -25,4 +25,19 @@ test('the demo server exposes weather and API documentation', async (t) => {
     '/api/current', '/api/forecast', '/api/health', '/api/locations',
   ]);
   for (const endpoint of Object.values(paths)) assert.ok(endpoint.get);
+
+  for (const endpoint of ['/api/current', '/api/forecast']) {
+    for (const query of [
+      'lat=&lon=77.21', 'lat=%20%20&lon=77.21', 'lat=28.61&lon=',
+      'lat=28.61&lon=%20', 'lon=77.21', 'lat=28.61',
+    ]) {
+      const invalid = await fetch(origin + endpoint + '?' + query);
+      assert.equal(invalid.status, 400, endpoint + '?' + query);
+      assert.ok((await invalid.json()).error);
+    }
+
+    const zero = await fetch(origin + endpoint + '?lat=0&lon=0');
+    assert.equal(zero.status, 200, endpoint + ' should accept zero coordinates');
+    assert.ok(await zero.json());
+  }
 });
