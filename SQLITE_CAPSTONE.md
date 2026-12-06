@@ -26,7 +26,7 @@ Use `{ "error": "…" }` for error responses. Extend the method handling in `ser
 
 ## Build and verify one stage at a time
 
-Use the [Git guide](GIT_GUIDE.md#2-review-and-commit-each-exercise) to review and commit each stage. Use the prompts in sequence and record your own evidence in the workbook.
+Use the [review and commit step in the README](README.md#work-through-the-exercises-in-order) to review and commit each stage. Use the prompts in sequence and record your own evidence in the workbook.
 
 ### 1. Plan the schema and contract
 
