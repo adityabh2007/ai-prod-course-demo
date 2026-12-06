@@ -20,6 +20,12 @@ test('the demo server exposes weather and API documentation', async (t) => {
     ['2026-01-15', 17], ['2026-01-16', 19], ['2026-01-17', 18],
   ]);
 
+  const current = await fetch(origin + '/api/current?lat=28.61&lon=77.21');
+  assert.equal(current.status, 200);
+  const currentData = await current.json();
+  assert.equal(currentData.windGust, 18);
+  assert.equal(currentData.windGustUnit, 'km/h');
+
   const docs = await fetch(origin + '/docs');
   assert.equal(docs.status, 200);
   assert.match(await docs.text(), /id="swagger-ui"/);
@@ -31,6 +37,9 @@ test('the demo server exposes weather and API documentation', async (t) => {
     '/api/current', '/api/forecast', '/api/health', '/api/locations',
   ]);
   for (const endpoint of Object.values(paths)) assert.ok(endpoint.get);
+  const currentSchema = paths['/api/current'].get.responses['200'].content['application/json'].schema.properties;
+  assert.equal(currentSchema.windGust.nullable, true);
+  assert.equal(currentSchema.windGustUnit.nullable, true);
 
   for (const endpoint of ['/api/current', '/api/forecast']) {
     for (const query of [
@@ -46,4 +55,25 @@ test('the demo server exposes weather and API documentation', async (t) => {
     assert.equal(zero.status, 200, endpoint + ' should accept zero coordinates');
     assert.ok(await zero.json());
   }
+});
+
+test('current weather reports unavailable gust data as null', async (t) => {
+  let requestedCurrent;
+  const server = createApp({ provider: { forecast: async (params) => {
+    requestedCurrent = params.current;
+    return {
+      current: { temperature_2m: 21, weather_code: 3, wind_speed_10m: 12 },
+      current_units: { temperature_2m: '°C', wind_speed_10m: 'km/h' },
+    };
+  } } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+
+  const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/current?lat=28.61&lon=77.21');
+  assert.equal(response.status, 200);
+  assert.equal(requestedCurrent, 'temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m');
+  const currentData = await response.json();
+  assert.equal(currentData.windGust, null);
+  assert.equal(currentData.windGustUnit, null);
 });

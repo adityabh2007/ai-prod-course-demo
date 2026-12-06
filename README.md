@@ -34,10 +34,12 @@ The browser sends HTTP requests to the Node server, which calls the weather prov
 | --- | --- | --- |
 | `/api/health` | None | `{ status, mode }` |
 | `/api/locations` | `q` of 2–80 characters after trimming | `{ locations: [{ id, name, region, country, latitude, longitude }] }`. A search with no matches returns an empty array. |
-| `/api/current` | `lat`, `lon`, optional `units` | `{ temperature, unit, weatherCode, windSpeed, windUnit }` |
+| `/api/current` | `lat`, `lon`, optional `units` | `{ temperature, unit, weatherCode, windSpeed, windUnit, windGust, windGustUnit }` |
 | `/api/forecast` | Same as current conditions | `{ unit, days: [{ date, weatherCode, high, low }] }`. Each row describes one local calendar date. |
 
 Latitude must be a nonblank number from −90 to 90 and longitude a nonblank number from −180 to 180. Zero is valid. Temperature units are `celsius` (default) and `fahrenheit`. Wind speed stays in km/h. Invalid input returns HTTP 400 with `{ error }`. Provider failures return HTTP 502 with the same error shape.
+
+Current weather gust fields are `null` when the provider does not return gust data.
 
 `index.html` contains the browser code, `style.css` controls presentation, `server.js` serves the page and API, and `weather.js` connects to Open-Meteo or supplies demo data.
 
@@ -93,10 +95,10 @@ git switch -c feature/YOUR-FEATURE
 
 Choose a feature that needs a visible UI change, a backend change, and a request or response change connecting them. For example, add an optional wind gust readout using the current-conditions endpoint. Fill in this placeholder in your fork's README before prompting AI.
 
-- **My feature:** [What should the user be able to do?]
-- **Acceptance example:** [Given an input or action, what should appear?]
-- **API contract:** [Which endpoint, parameter, response field, or error behavior changes?]
-- **Regression test:** [What failure should the test expose?]
+- **My feature:** Show the current wind gust speed alongside wind speed.
+- **Acceptance example:** After searching for New Delhi, current conditions show both wind speed and gust speed with their units.
+- **API contract:** `/api/current` adds `windGust` and `windGustUnit`, mapped from the provider's current wind-gust value and units; update the OpenAPI response schema.
+- **Regression test:** An HTTP test verifies the gust fields are returned, and a browser test verifies the API value appears in current conditions instead of a temporary sample value.
 
 > AI prompt: “Help me turn [feature idea] into one testable acceptance example. Ask me what the user does, what they see, what API field or input changes, and what a test should catch. Keep this step to planning.”
 
