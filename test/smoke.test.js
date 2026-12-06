@@ -14,6 +14,12 @@ test('the demo server exposes weather and API documentation', async (t) => {
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: 'ok', mode: 'demo' });
 
+  const forecast = await fetch(origin + '/api/forecast?lat=28.61&lon=77.21');
+  assert.equal(forecast.status, 200);
+  assert.deepEqual((await forecast.json()).days.map(({ date, low }) => [date, low]), [
+    ['2026-01-15', 17], ['2026-01-16', 19], ['2026-01-17', 18],
+  ]);
+
   const docs = await fetch(origin + '/docs');
   assert.equal(docs.status, 200);
   assert.match(await docs.text(), /id="swagger-ui"/);

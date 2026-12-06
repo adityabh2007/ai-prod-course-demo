@@ -71,7 +71,7 @@ function createApp({ mode = 'live', provider = mode === 'demo' ? demo : live } =
           date,
           weatherCode: data.daily.weather_code[index],
           high: data.daily.temperature_2m_max[index],
-          low: data.daily.temperature_2m_min[0],
+          low: data.daily.temperature_2m_min[index],
         })),
       });
     }],

@@ -42,13 +42,20 @@ main {
   box-shadow: 0 .75rem 2rem #164e6310;
 }
 
+#api-docs.wrap {
+  width: min(90rem, calc(100% - 2rem));
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+#swagger-ui { min-width: 0; }
+
 label { display: block; margin-bottom: .25rem; color: var(--muted); font: bold .9rem/1.5 var(--sans); }
 
 .search-row, .options { display: grid; gap: .75rem; }
 .search-row { grid-template-columns: minmax(0, 1fr) auto; }
 .options { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin-top: 1rem; }
 
-input, select, button {
+#search input, #search button, #options select {
   width: 100%;
   min-height: 2.75rem;
   border: 1px solid var(--line);
@@ -150,6 +157,7 @@ a { color: var(--primary); }
 
 @media (max-width: 38rem) {
   main.wrap { width: 100%; box-shadow: none; }
+  #api-docs.wrap { width: 100%; }
   .options, .forecast { grid-template-columns: minmax(0, 1fr); }
 }
 
