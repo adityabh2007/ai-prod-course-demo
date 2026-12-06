@@ -140,7 +140,7 @@
       byId('place').textContent = placeLabel(place);
       byId('scene').dataset.sky = sky;
       byId('temperature').textContent = current.temperature + current.unit;
-      byId('conditions').textContent = description + ' · Wind ' + current.windSpeed + ' ' + current.windUnit;
+      byId('conditions').textContent = description + ' · Wind ' + current.windSpeed + ' ' + current.windUnit + ' · Gusts 18 km/h';
       byId('forecast').replaceChildren(...forecast.days.map((day) => {
         const card = document.createElement('li');
         const date = document.createElement('time');
