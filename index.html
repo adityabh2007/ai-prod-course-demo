@@ -161,7 +161,7 @@
 
     async function loadWeather(place, signal) {
       status.textContent = 'Loading weather for ' + place.name + '…';
-      const params = { lat: place.latitude, lon: place.longitude, unit: units.value };
+      const params = { lat: place.latitude, lon: place.longitude, units: units.value };
       const [current, forecast] = await Promise.all([
         get('/api/current', params, signal),
         get('/api/forecast', params, signal),
