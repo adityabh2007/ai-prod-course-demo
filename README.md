@@ -46,7 +46,7 @@ We will now try to understand how this app works. Open the folder in VS Code so 
 
 With the demo server running, open [Swagger UI](http://127.0.0.1:3000/docs).
 
-Expand all four operations and record each HTTP method, path, purpose, and query parameters in your workbook.
+Expand the four weather operations and record each HTTP method, path, purpose, and query parameters in your workbook.
 
 Pick one operation, choose **Try it out**, enter any required parameters, and select **Execute**. Record the actual response status and one JSON field.
 
@@ -227,6 +227,10 @@ Push your feature branch with `git push -u origin feature/YOUR-FEATURE`. In your
 ## Final capstone: Save cities with SQLite
 
 After completing your AI-assisted feature, add a [local SQLite Saved cities feature](SQLITE_CAPSTONE.md) on a new branch. Build and test the database layer, add and document the list, save, and delete APIs, then connect the UI. Use Swagger UI to verify the API contract and restart the server to verify that saves and deletions persist. Record your results and GitHub.com checks in the workbook.
+
+## Add AI to Weather Lab
+
+Work through [the AI integration exercises](AI_README.md) to match weather descriptions, photos, and poem PDFs to cities in India. You will use your own OpenAI API key and build four features, starting with a single text response and then adding streaming and uploads.
 
 ## Verification commands
 

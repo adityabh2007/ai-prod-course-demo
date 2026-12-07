@@ -48,7 +48,7 @@ label { display: block; margin-bottom: .25rem; color: var(--muted); font: bold .
 .search-row { grid-template-columns: minmax(0, 1fr) auto; }
 .options { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin-top: 1rem; }
 
-input, select, button {
+input, select, textarea, button {
   width: 100%;
   min-height: 2.75rem;
   border: 1px solid var(--line);
@@ -156,3 +156,9 @@ a { color: var(--primary); }
 @media (prefers-reduced-motion: reduce) {
   .sky span, .sky::after { animation: none !important; }
 }
+
+.ai-matches { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.ai-matches form { margin-block: 1rem; }
+.ai-matches form > div, .ai-matches button { margin-top: .75rem; }
+.ai-matches textarea { resize: vertical; }
+#ai-result { white-space: pre-wrap; overflow-wrap: anywhere; }

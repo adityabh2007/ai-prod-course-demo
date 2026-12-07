@@ -54,6 +54,32 @@
       <h3>Three-day forecast</h3>
       <ul id="forecast" class="forecast"></ul>
     </section>
+    <section class="ai-matches" aria-labelledby="ai-heading">
+      <h2 id="ai-heading">Match weather to an Indian city</h2>
+      <p>Explore typical conditions using a description, photo or poem. Inputs are sent to OpenAI.</p>
+      <form id="ai-form">
+        <label for="ai-mode">Input and response</label>
+        <select id="ai-mode">
+          <option value="text">Description · complete answer</option>
+          <option value="stream">Description · streaming answer</option>
+          <option value="image">Weather photo</option>
+          <option value="poem">Poem PDF</option>
+        </select>
+        <div>
+          <label for="ai-text">Describe the weather</label>
+          <textarea id="ai-text" rows="3" maxlength="2000" placeholder="Misty hills with cool air and frequent rain" required></textarea>
+        </div>
+        <div hidden>
+          <label id="ai-file-label" for="ai-file">Upload a file</label>
+          <input id="ai-file" type="file" required disabled>
+          <small>Up to 5 MiB</small>
+        </div>
+        <button id="ai-submit">Find matches</button>
+      </form>
+      <p id="ai-status" role="status"></p>
+      <div id="ai-result"></div>
+      <noscript><p>Enable JavaScript to find AI city matches.</p></noscript>
+    </section>
   </main>
   <footer class="wrap"><small><a href="/docs" id="docs-link" hidden>Explore the API in Swagger UI</a><br id="docs-break" hidden>Live weather and location data by <a href="https://open-meteo.com/">Open-Meteo</a>. <span id="mode"></span></small></footer>
 
@@ -216,5 +242,6 @@
       });
     }
   </script>
+  <script src="ai-browser.js" defer></script>
 </body>
 </html>

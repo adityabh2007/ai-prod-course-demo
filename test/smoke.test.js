@@ -21,8 +21,10 @@ test('the demo server exposes weather and API documentation', async (t) => {
   const specification = await fetch(origin + '/openapi.json');
   assert.equal(specification.status, 200);
   const { paths } = await specification.json();
-  assert.deepEqual(Object.keys(paths).sort(), [
+  assert.deepEqual(Object.keys(paths).filter((path) => paths[path].get).sort(), [
     '/api/current', '/api/forecast', '/api/health', '/api/locations',
   ]);
-  for (const endpoint of Object.values(paths)) assert.ok(endpoint.get);
+  for (const mode of ['text', 'stream', 'image', 'poem']) {
+    assert.ok(paths['/api/ai/' + mode].post);
+  }
 });

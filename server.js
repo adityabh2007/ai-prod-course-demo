@@ -3,10 +3,12 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { live, demo } = require('./weather');
 const openapi = require('./openapi');
+const { routes: aiRoutes, handleAi } = require('./ai');
 const page = readFileSync(join(__dirname, 'index.html'));
 
 const assets = new Map([
   ['/', ['text/html', page]],
+  ['/ai-browser.js', ['text/javascript', readFileSync(join(__dirname, 'ai-browser.js'))]],
   ['/docs', ['text/html', page]],
   ['/openapi.json', ['application/json', JSON.stringify(openapi)]],
   ['/style.css', ['text/css', readFileSync(join(__dirname, 'style.css'))]],
@@ -30,7 +32,7 @@ function parseWeatherQuery(query) {
   return { latitude: Number(lat), longitude: Number(lon), temperature_unit: units };
 }
 
-function createApp({ mode = 'live', provider = mode === 'demo' ? demo : live } = {}) {
+function createApp({ mode = 'live', provider = mode === 'demo' ? demo : live, fetchAi = fetch } = {}) {
   const routes = new Map([
     ['/api/health', async (_query, res) => json(res, 200, { status: 'ok', mode })],
     ['/api/locations', async (query, res) => {
@@ -78,6 +80,14 @@ function createApp({ mode = 'live', provider = mode === 'demo' ? demo : live } =
 
   return createServer(async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost');
+    if (Object.hasOwn(aiRoutes, pathname)) {
+      try {
+        return await handleAi(req, res, pathname, json, fetchAi);
+      } catch {
+        if (!res.destroyed) return json(res, 400, { error: 'Could not read the request.' });
+        return;
+      }
+    }
     const route = routes.get(pathname);
     const asset = assets.get(pathname);
     if (!route && !asset) return json(res, 404, { error: 'Route not found.' });
