@@ -44,7 +44,7 @@ function aiPost(summary, types, streaming = false) {
         413: response('Input exceeds the byte limit', error),
         415: response('Unsupported content type', error),
         502: response('AI provider failed or returned an invalid answer', error),
-        503: response('OpenAI API key missing', error),
+        503: response('Gemini API key missing', error),
       },
     },
   };

@@ -230,7 +230,7 @@ After completing your AI-assisted feature, add a [local SQLite Saved cities feat
 
 ## Add AI to Weather Lab
 
-Work through [the AI integration exercises](AI_README.md) to match weather descriptions, photos, and poem PDFs to cities in India. You will use your own OpenAI API key and build four features, starting with a single text response and then adding streaming and uploads.
+Work through [the AI integration exercises](AI_README.md) to match weather descriptions, photos, and poem PDFs to cities in India. You will use your own Gemini API key and build four features, starting with a single text response and then adding streaming and uploads.
 
 ## Verification commands
 
