@@ -1,6 +1,7 @@
 const { createServer } = require('node:http');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
+const { parseEnv } = require('node:util');
 const { live, demo } = require('./weather');
 const openapi = require('./openapi');
 const { routes: aiRoutes, handleAi } = require('./ai');
@@ -109,6 +110,19 @@ function createApp({ mode = 'live', provider = mode === 'demo' ? demo : live, fe
 }
 
 if (require.main === module) {
+  try {
+    const localEnv = parseEnv(readFileSync(join(__dirname, '.env'), 'utf8'));
+    for (const name of ['GEMINI_API_KEY', 'GEMINI_MODEL']) {
+      if (!process.env[name]?.trim() && localEnv[name]?.trim()) {
+        process.env[name] = localEnv[name];
+      }
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  if (!process.env.GEMINI_API_KEY?.trim()) {
+    console.log('Gemini is unavailable. Set GEMINI_API_KEY in .env and restart to enable AI matching.');
+  }
   const mode = process.argv.includes('--demo') ? 'demo' : 'live';
   const port = Number(process.env.PORT ?? 3000);
   const server = createApp({ mode });

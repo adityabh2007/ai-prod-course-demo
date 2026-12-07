@@ -1,6 +1,3 @@
-const { Readable } = require('node:stream');
-const { createInterface } = require('node:readline');
-
 const cities = {
   'New Delhi': 'Hot summers, cool winter mornings and seasonal monsoon rain.',
   'Jaipur': 'Hot, dry summers, bright skies and cool winter nights.',
@@ -59,24 +56,35 @@ function validFile(type, bytes) {
 }
 
 async function streamText(body, res) {
-  // An upstream event may arrive across multiple network chunks.
-  const lines = createInterface({ input: Readable.fromWeb(body), crlfDelay: Infinity });
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  try {
-    for await (const line of lines) {
-      if (!line.startsWith('data:')) continue;
-      const event = JSON.parse(line.slice(5));
-      if (event.error || event.promptFeedback?.blockReason) break;
+  let buffer = '';
+  let data = [];
+  for await (const chunk of body.pipeThrough(new TextDecoderStream())) {
+    // Decode complete SSE events even if a network chunk splits a line.
+    buffer += chunk;
+    let newline;
+    while ((newline = buffer.indexOf('\n')) !== -1) {
+      const line = buffer.slice(0, newline).replace(/\r$/, '');
+      buffer = buffer.slice(newline + 1);
+      if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+      if (line || !data.length) continue;
+
+      const event = JSON.parse(data.join('\n'));
+      data = [];
+      if (event.error || event.promptFeedback?.blockReason) throw new Error('Gemini blocked the response.');
       const candidate = event.candidates?.[0];
-      if (candidate?.finishReason && candidate.finishReason !== 'STOP') break;
+      if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
+        throw new Error('Gemini did not finish the answer.');
+      }
       const text = candidateText(candidate);
       if (text) res.write(text);
-      if (candidate?.finishReason === 'STOP' && res.headersSent) return res.end();
+      if (candidate?.finishReason === 'STOP' && res.headersSent) {
+        res.end();
+        return;
+      }
     }
-    throw new Error('AI stream ended without a complete answer.');
-  } finally {
-    lines.close();
   }
+  throw new Error('AI stream ended without a complete answer.');
 }
 
 async function handleAi(req, res, path, json, fetchAi) {

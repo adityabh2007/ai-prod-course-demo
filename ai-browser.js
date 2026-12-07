@@ -67,8 +67,9 @@ aiForm.addEventListener('submit', async (event) => {
     }
     aiStatus.textContent = 'Matches ready.';
   } catch (error) {
-    aiStatus.textContent = error.message || 'Could not find matches.';
-    aiResult.textContent = '';
+    aiStatus.textContent = mode === 'stream' && aiResult.textContent
+      ? 'The response was interrupted. Try again for the full answer.'
+      : error.message || 'Could not find matches.';
   } finally {
     aiSubmit.disabled = false;
     aiMode.disabled = false;

@@ -17,10 +17,10 @@ If you are building the exercises yourself, start from your completed Weather La
 cp .env.example .env
 git check-ignore .env
 # Add your API key in your editor, then start the server:
-node --env-file=.env server.js --demo
+node server.js --demo
 ```
 
-Open <http://127.0.0.1:3000>. Demo mode uses fixed data for the original weather dashboard. The four AI requests still use the live Gemini API. Keep the server running while you make requests in another terminal. Restart it after changing server code or `.env`. If port 3000 is busy, start with `PORT=3001` before the Node command and update the URLs.
+Open <http://127.0.0.1:3000>. Demo mode uses fixed data for the original weather dashboard. The four AI requests still use the live Gemini API. The server reads Gemini settings from the repository’s `.env` at startup. A nonempty exported setting takes precedence. Keep the server running while you make requests in another terminal. Restart it after changing server code or `.env`. If port 3000 is busy, start with `PORT=3001` before the Node command and update the URLs.
 
 ## 1. Turn a weather description into one answer
 
@@ -46,7 +46,7 @@ Check that you get three distinct cities and that `bestMatch.city` equals the fi
 Reuse the same input and city catalog. This time the browser should display text as it arrives.
 
 1. Create `POST /api/ai/stream` with the same text input checks. Ask for a plain-text best match and ranked candidates, and call Gemini’s `streamGenerateContent?alt=sse` endpoint.
-2. Read the [Gemini stream](https://aistudio.google.com/api-reference/generate-content/stream-generate-content) as lines. Parse each `data:` line as JSON and forward the first candidate’s answer text with `res.write()`. Skip thought parts and end on `finishReason: "STOP"`. Handle failures and interrupted streams.
+2. Read the [Gemini stream](https://aistudio.google.com/api-reference/generate-content/stream-generate-content) as lines. Collect the `data:` lines until a blank line ends the event, then parse the event as JSON and forward the first candidate’s answer text with `res.write()`. Skip thought parts and end on `finishReason: "STOP"`. Handle failures and interrupted streams.
 3. Add a streaming option to the browser form. Read the response body with a reader and a `TextDecoderStream`. Append each piece to the result as it arrives.
 
 ```sh
@@ -102,3 +102,15 @@ Try a second poem with strong sun and dry wind. Compare the clues and the best m
 After each exercise, record the command, the response status, an example result, and one error you checked. Model wording and rankings can vary, so test the response shape and whether the reasons fit the evidence. Try each mode in the browser as well as with curl.
 
 Run `node --test` from the repository root. Check that the original weather search and Swagger UI still work. Review `git status --short` and your diff, and commit each feature separately. The [reference server](ai.js) contains the model calls, and [the reference browser code](ai-browser.js) connects the form to all four endpoints.
+
+## Run the browser regression check
+
+Install Playwright locally and run the browser check from the repository root.
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node --test browser-test/gemini.cjs
+```
+
+The check starts Weather Lab with a temporary `.env` and uses a local Gemini fixture. It waits for the browser to show the first piece of text before releasing the rest of the stream, then submits the other three modes. It uses a test key and network requests stay on your computer.
