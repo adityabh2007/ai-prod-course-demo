@@ -15,9 +15,41 @@
       <p>Find a city, check its skies, and see what the next three days bring.</p>
     </div>
   </header>
-  <main class="wrap">
-    <section aria-labelledby="search-heading">
+  <main class="wrap dashboard">
+    <section class="panel ai-matches" aria-labelledby="ai-heading">
+      <h2 id="ai-heading">Match weather to an Indian city</h2>
+      <p class="muted">Describe a scene, share a weather photo, or attach a poem.</p>
+      <form id="ai-form">
+        <label for="ai-text">Describe the weather</label>
+        <textarea id="ai-text" rows="3" maxlength="2000" placeholder="Misty hills with cool air and frequent rain" required></textarea>
+        <fieldset id="ai-response" class="response-options">
+          <legend>Text response</legend>
+          <div class="segments">
+            <label><input type="radio" name="ai-mode" value="text" checked> Complete</label>
+            <label><input type="radio" name="ai-mode" value="stream"> Streaming</label>
+          </div>
+        </fieldset>
+        <div id="ai-drop" class="drop-card">
+          <div class="drop-copy">
+            <strong id="ai-file-name">Drop an image or PDF</strong>
+            <small id="ai-file-hint">PNG, JPEG, WebP or PDF · Up to 5 MiB</small>
+          </div>
+          <input id="ai-file" class="visually-hidden" type="file" aria-label="Browse files" aria-describedby="ai-file-hint" accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf">
+          <label class="file-button" for="ai-file">Browse files</label>
+          <button id="ai-remove" class="subtle-button" type="button" hidden>Remove</button>
+        </div>
+        <div class="ai-actions">
+          <button id="ai-submit">Find matches <span aria-hidden="true">↗</span></button>
+          <small>Submitted inputs are sent to Gemini.</small>
+        </div>
+      </form>
+      <p id="ai-status" role="status"></p>
+      <div id="ai-result" aria-label="City matches"></div>
+      <noscript><p>Enable JavaScript to find AI city matches.</p></noscript>
+    </section>
+    <section class="panel city-panel" aria-labelledby="search-heading">
       <h2 id="search-heading">Find a city</h2>
+      <p class="muted">Current conditions and a three-day forecast.</p>
       <form id="search">
         <label for="city">City name</label>
         <div class="search-row">
@@ -25,60 +57,34 @@
           <button>Search</button>
         </div>
       </form>
-      <div class="options" id="options" hidden>
-        <div>
-          <label for="location">Matching cities</label>
-          <select id="location"></select>
-        </div>
-        <div>
-          <label for="units">Temperature unit</label>
-          <select id="units">
-            <option value="celsius">Celsius</option>
-            <option value="fahrenheit">Fahrenheit</option>
-          </select>
-        </div>
+      <div id="options" hidden>
+        <fieldset id="location-options" class="location-options" hidden>
+          <legend>Matching cities</legend>
+          <div id="location" class="city-choices"></div>
+        </fieldset>
+        <fieldset id="units">
+          <legend>Temperature unit</legend>
+          <div class="segments">
+            <label><input type="radio" name="units" value="celsius" aria-label="Celsius" checked> °C</label>
+            <label><input type="radio" name="units" value="fahrenheit" aria-label="Fahrenheit"> °F</label>
+          </div>
+        </fieldset>
       </div>
       <p id="status" role="status"></p>
       <noscript><p>Enable JavaScript to search for cities and display weather.</p></noscript>
-    </section>
-    <section id="weather" aria-labelledby="place" hidden>
-      <h2 id="place"></h2>
-      <div class="weather-panel" id="scene" data-sky="cloud">
-        <div class="sky" aria-hidden="true"><span></span></div>
-        <div class="readout">
-          <h3>Current conditions</h3>
-          <p id="temperature"></p>
-          <p id="conditions"></p>
+      <section id="weather" aria-labelledby="place" hidden>
+        <h2 id="place"></h2>
+        <div class="weather-panel" id="scene" data-sky="cloud">
+          <div class="sky" aria-hidden="true"><span></span></div>
+          <div class="readout">
+            <h3>Current conditions</h3>
+            <p id="temperature"></p>
+            <p id="conditions"></p>
+          </div>
         </div>
-      </div>
-      <h3>Three-day forecast</h3>
-      <ul id="forecast" class="forecast"></ul>
-    </section>
-    <section class="ai-matches" aria-labelledby="ai-heading">
-      <h2 id="ai-heading">Match weather to an Indian city</h2>
-      <p>Explore typical conditions using a description, photo or poem. Inputs are sent to Gemini.</p>
-      <form id="ai-form">
-        <label for="ai-mode">Input and response</label>
-        <select id="ai-mode">
-          <option value="text">Description · complete answer</option>
-          <option value="stream">Description · streaming answer</option>
-          <option value="image">Weather photo</option>
-          <option value="poem">Poem PDF</option>
-        </select>
-        <div>
-          <label for="ai-text">Describe the weather</label>
-          <textarea id="ai-text" rows="3" maxlength="2000" placeholder="Misty hills with cool air and frequent rain" required></textarea>
-        </div>
-        <div hidden>
-          <label id="ai-file-label" for="ai-file">Upload a file</label>
-          <input id="ai-file" type="file" required disabled>
-          <small>Up to 5 MiB</small>
-        </div>
-        <button id="ai-submit">Find matches</button>
-      </form>
-      <p id="ai-status" role="status"></p>
-      <div id="ai-result"></div>
-      <noscript><p>Enable JavaScript to find AI city matches.</p></noscript>
+        <h3>Three-day forecast</h3>
+        <ul id="forecast" class="forecast"></ul>
+      </section>
     </section>
   </main>
   <footer class="wrap"><small><a href="/docs" id="docs-link" hidden>Explore the API in Swagger UI</a><br id="docs-break" hidden>Live weather and location data by <a href="https://open-meteo.com/">Open-Meteo</a>. <span id="mode"></span></small></footer>
@@ -120,7 +126,7 @@
   <script>
     const byId = (id) => document.getElementById(id);
     const status = byId('status');
-    const locationSelect = byId('location');
+    const locationChoices = byId('location');
     const units = byId('units');
     const options = byId('options');
     const weather = byId('weather');
@@ -187,7 +193,7 @@
 
     async function loadWeather(place, signal) {
       status.textContent = 'Loading weather for ' + place.name + '…';
-      const params = { lat: place.latitude, lon: place.longitude, unit: units.value };
+      const params = { lat: place.latitude, lon: place.longitude, unit: units.querySelector(':checked').value };
       const [current, forecast] = await Promise.all([
         get('/api/current', params, signal),
         get('/api/forecast', params, signal),
@@ -196,7 +202,7 @@
     }
 
     async function refreshWeather() {
-      const place = locations[Number(locationSelect.value)];
+      const place = locations[Number(locationChoices.querySelector(':checked')?.value ?? 0)];
       if (!place) return;
       const signal = beginRequest('Loading weather…');
       try {
@@ -214,7 +220,17 @@
         const data = await get('/api/locations', { q: byId('city').value }, signal);
         if (signal.aborted) return;
         locations = data.locations;
-        locationSelect.replaceChildren(...locations.map((place, index) => new Option(placeLabel(place), index)));
+        locationChoices.replaceChildren(...locations.map((place, index) => {
+          const choice = document.createElement('label');
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'location';
+          radio.value = index;
+          radio.checked = index === 0;
+          choice.append(radio, ' ', placeLabel(place));
+          return choice;
+        }));
+        byId('location-options').hidden = locations.length < 2;
         if (!locations.length) {
           status.textContent = 'No cities found. Try a different name.';
           return;
@@ -226,7 +242,7 @@
       }
     });
 
-    locationSelect.addEventListener('change', refreshWeather);
+    locationChoices.addEventListener('change', refreshWeather);
     units.addEventListener('change', refreshWeather);
 
     if (window.location.protocol === 'file:') {

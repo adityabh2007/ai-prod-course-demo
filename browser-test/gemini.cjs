@@ -70,7 +70,8 @@ test('Weather Lab loads .env, renders incremental Gemini text, and accepts uploa
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(address);
-  await page.getByLabel('Input and response').selectOption('stream');
+  assert.equal(await page.locator('select').count(), 0);
+  await page.getByRole('radio', { name: 'Streaming' }).check();
   await page.getByLabel('Describe the weather').fill('Cool and misty');
   await page.getByRole('button', { name: 'Find matches' }).click();
   await page.getByText('Best match: Shillong', { exact: true }).waitFor();
@@ -86,8 +87,27 @@ test('Weather Lab loads .env, renders incremental Gemini text, and accepts uploa
     ['image', { name: 'weather.png', mimeType: 'image/png', buffer: png }],
     ['poem', { name: 'poem.pdf', mimeType: 'application/pdf', buffer: pdf }],
   ]) {
-    await page.getByLabel('Input and response').selectOption(mode);
-    if (file) await page.locator('#ai-file').setInputFiles(file);
+    if (mode === 'text') {
+      await page.getByRole('radio', { name: 'Complete' }).check();
+    } else if (mode === 'image') {
+      await page.getByLabel('Browse files').setInputFiles(file);
+    } else {
+      await page.getByRole('button', { name: 'Remove' }).click();
+      assert.equal(await page.getByLabel('Describe the weather').isEnabled(), true);
+      const dataTransfer = await page.evaluateHandle(({ name, mimeType, bytes }) => {
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([new Uint8Array(bytes)], name, { type: mimeType }));
+        return transfer;
+      }, { name: file.name, mimeType: file.mimeType, bytes: [...file.buffer] });
+      await page.locator('#ai-drop').dispatchEvent('dragover', { dataTransfer });
+      assert.equal(await page.locator('#ai-drop').evaluate((node) => node.classList.contains('dragging')), true);
+      await page.locator('#ai-drop').dispatchEvent('drop', { dataTransfer });
+      await dataTransfer.dispose();
+    }
+    if (file) {
+      assert.equal(await page.locator('#ai-file-name').textContent(), file.name);
+      assert.equal(await page.getByLabel('Describe the weather').isDisabled(), true);
+    }
     await page.getByRole('button', { name: 'Find matches' }).click();
     await page.getByText('Matches ready.', { exact: true }).waitFor();
     assert.equal(await page.locator('#ai-result li').count(), 3);
@@ -98,5 +118,12 @@ test('Weather Lab loads .env, renders incremental Gemini text, and accepts uploa
     { key: 'fixture-key', part: { inlineData: { mimeType: 'image/png', data: png.toString('base64') } } },
     { key: 'fixture-key', part: { inlineData: { mimeType: 'application/pdf', data: pdf.toString('base64') } } },
   ]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByLabel('City name').fill('New Delhi');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('heading', { name: /New Delhi/ }).waitFor();
+  await page.getByRole('radio', { name: 'Fahrenheit' }).check();
+  await page.getByText('Weather loaded for New Delhi.', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   assert.deepEqual(errors, []);
 });

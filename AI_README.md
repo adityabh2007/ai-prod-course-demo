@@ -47,7 +47,7 @@ Reuse the same input and city catalog. This time the browser should display text
 
 1. Create `POST /api/ai/stream` with the same text input checks. Ask for a plain-text best match and ranked candidates, and call Gemini’s `streamGenerateContent?alt=sse` endpoint.
 2. Read the [Gemini stream](https://aistudio.google.com/api-reference/generate-content/stream-generate-content) as lines. Collect the `data:` lines until a blank line ends the event, then parse the event as JSON and forward the first candidate’s answer text with `res.write()`. Skip thought parts and end on `finishReason: "STOP"`. Handle failures and interrupted streams.
-3. Add a streaming option to the browser form. Read the response body with a reader and a `TextDecoderStream`. Append each piece to the result as it arrives.
+3. Add a Streaming radio option alongside Complete in the browser form. Read the response body with a reader and a `TextDecoderStream`. Append each piece to the result as it arrives.
 
 ```sh
 curl -sS -N http://127.0.0.1:3000/api/ai/stream \
@@ -65,7 +65,7 @@ Pick a photo you can share with the API provider that shows rain, haze, bright s
 
 1. Create `POST /api/ai/image`. Accept raw JPEG, PNG or WebP bytes up to 5 MiB. Check the media type and the file signature before making the provider call.
 2. Convert the bytes to base64 and send it in an [`inlineData` part](https://aistudio.google.com/docs/image-understanding) with the image’s `mimeType` and base64 `data`. Ask for the same ranked JSON result as in exercise 1. Tell the model to match visible weather clues to typical conditions in the catalog.
-3. Add a labelled file picker. Send the selected file as the body and use its MIME type for the Content-Type header. Use the same result view as the first exercise.
+3. Add a single attachment card with a labelled file picker and a drop area. Send the selected file as the body and use its MIME type for the Content-Type header. Use the same result view as the first exercise.
 
 In the second terminal, use your own JPEG path in place of `./weather.jpg`. For a PNG, use `image/png` and the path to that file.
 
@@ -84,7 +84,7 @@ Write a short poem and export it as a PDF. For example, include wet rooftops, hi
 
 1. Create `POST /api/ai/poem`. Accept raw PDF bytes up to 5 MiB and check the PDF signature.
 2. Send the [PDF to Gemini](https://aistudio.google.com/docs/document-processing) as an `inlineData` part with `mimeType: "application/pdf"` and base64 `data`. Ask the model to use the poem's weather imagery and return the ranked JSON result. Ask it to explain uncertainty when the poem offers few weather clues.
-3. Add a PDF option to the form. Reuse the file upload and result display from the previous exercise.
+3. Extend the same attachment card to accept PDFs. Route PDFs to the poem endpoint and images to the image endpoint.
 
 Replace `./poem.pdf` with the location of your exported file.
 
